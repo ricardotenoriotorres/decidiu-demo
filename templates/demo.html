@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeciDIU • Demonstração</title>
+<link rel="stylesheet" href="/static/style.css">
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+<header><strong>DeciDIU</strong><small>DEMO LOCAL</small>
+{% if session.user %}<form action="/logout" method="post">{{ csrf() }}{{ session.user }} · <button>Sair</button></form>{% endif %}</header>
+<main>
+{% if rows is not defined %}
+<section class="login">
+<small>ACESSO DE DEMONSTRAÇÃO</small>
+<h1>Reposição de insumos</h1><p>Compare os saldos de unidades fictícias e veja onde a reposição é mais urgente.</p>
+<form method="post">{{ csrf() }}
+<label>Usuário<input name="user" required autocomplete="off"></label>
+<label>Senha<input name="password" type="password" required autocomplete="off"></label>
+{% if error %}<p role="alert">Confira o usuário e a senha de demonstração.</p>{% endif %}
+<button>Entrar</button></form>
+<aside>Contas fictícias · usuário e senha<br><code>gestao &nbsp; EstoqueDemo!26</code><br><code>consulta VerDemo!26</code></aside>
+</section>
+{% else %}
+<h1>Reposição de insumos</h1><p>Compare os saldos de unidades fictícias e veja onde a reposição é mais urgente.</p>
+<form class="filter"><select name="area" aria-label="Unidade"><option value="">Todos os registros</option>
+{% for a in areas %}<option {% if a == area %}selected{% endif %}>{{ a }}</option>{% endfor %}
+</select><button>Filtrar</button><a href="{{ url_for('export', area=area) }}">Baixar CSV ↓</a></form>
+<div class="cards">{% for label, number in [('Registros',rows|length),('Saldo total',total),('Itens abaixo do mínimo',count)] %}
+<section>{{ label }}<b>{{ number }}</b></section>{% endfor %}</div>
+<section class="table"><table>
+<thead><tr><th>Unidade</th><th>Insumo</th><th>Saldo</th><th>Estoque mínimo</th><th>Repor</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.area }}</td><td>{{ row.item }}</td><td>
+{% if session.user == 'gestao' %}<form method="post" action="/edit/{{ row.id }}">{{ csrf() }}
+<input name="amount" type="number" min="0" max="{{ 9999 }}" value="{{ row.amount }}" required aria-label="{{ row.area }} · {{ row.item }}"><button>Salvar</button></form>
+{% else %}{{ row.amount }}{% endif %}</td><td>{{ row.target }}</td>
+<td><strong>{{ row.metric }}</strong></td></tr>
+{% else %}<tr><td colspan="5">Nenhum registro encontrado.</td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+<footer>Dados inteiramente fictícios. As alterações são descartadas ao sair.</footer>
+</main></html>

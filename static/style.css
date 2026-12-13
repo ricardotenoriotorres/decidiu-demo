@@ -1,0 +1,28 @@
+:root { --accent:#5240a5; --soft:#f0edff; color:#192c3c; background:#f5f7fa; font:16px/1.5 system-ui }
+body { margin:0 }
+header,main { padding:20px max(5%, (100% - 1060px)/2) }
+header,.filter,.cards,td form { display:flex; align-items:center; gap:12px }
+header { background:white; border-bottom:1px solid #dae1ea; font-size:20px }
+header form,a { margin-left:auto; font-size:15px }
+small,strong,b,a { color:var(--accent) }
+small { font-size:11px; font-weight:700; letter-spacing:1.5px }
+section { background:white; padding:22px; border-radius:16px; border:1px solid #dde5eb }
+.login { max-width:400px; margin:4vh auto 0; padding:32px }
+h1 { line-height:1.15; margin-bottom:10px; letter-spacing:-1px }
+p,footer { color:#50657a }
+input,button,select { font:inherit; padding:9px 13px; border:1px solid #bccad7; border-radius:8px }
+button { background:var(--accent); color:white; cursor:pointer; border-color:transparent }
+button:hover { filter:brightness(.87) }
+.login input,.login button { display:block; box-sizing:border-box; width:100%; margin:5px 0 14px }
+aside { background:var(--soft); border-radius:10px; padding:16px; line-height:1.8 }
+.cards { margin:22px 0; align-items:stretch }
+.cards section { flex:1 }
+b { display:block; font-size:30px }
+.table { overflow:auto; padding:0 }
+table { border-collapse:collapse; width:100%; text-align:left; white-space:nowrap }
+th,td { padding:14px; border-bottom:1px solid #edf0f5 }
+th { background:var(--soft); font-size:14px }
+td input { width:64px }
+td button { font-size:13px }
+footer { margin:20px auto; text-align:center; font-size:13px }
+@media(max-width:640px) { .cards,.filter,header { flex-wrap:wrap } .cards section { padding:12px; font-size:13px } .login { padding:20px } }
