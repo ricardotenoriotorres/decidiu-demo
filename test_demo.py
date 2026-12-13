@@ -17,6 +17,13 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(self.client.get("/relatorio.csv").status_code, 302)
         self.assertEqual(self.post("/login", user="gestao", password="x").status_code, 401)
 
+    def test_privacy_headers(self):
+        res = self.client.get("/login")
+        self.assertIn("no-store", res.headers["Cache-Control"])
+        self.assertEqual(res.headers["X-Frame-Options"], "DENY")
+        self.assertIn("script-src 'none'", res.headers["Content-Security-Policy"])
+        self.assertEqual(self.client.get("/login", base_url="http://example.invalid").status_code, 400)
+
     def test_consulta(self):
         self.post("/login", user="consulta", password="VerDemo!26")
         self.assertEqual(self.post("/edit/1", amount=2).status_code, 403)

@@ -10,6 +10,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=secrets.token_hex(32), SESSION_COOKIE_SAMESITE="Strict",
+                  TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_HTTPONLY=True,
+                  PERMANENT_SESSION_LIFETIME=1800,
                   MAX_CONTENT_LENGTH=8192)
 # Contas públicas para demonstrar os dois níveis de acesso.
 USERS = {name: generate_password_hash(password) for name, password in
@@ -42,8 +44,22 @@ def records():
                           (area, area)).fetchall()
 
 
+@app.after_request
+def protect_response(response):
+    response.headers.update({
+        "Cache-Control": "no-store, private",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'self'; script-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    })
+    return response
+
+
 @app.before_request
 def protect():
+    if request.routing_exception is not None:
+        return None  # Let Flask reject invalid hosts before redirecting to login.
     if request.method == "POST" and ("csrf" not in session or not secrets.compare_digest(
             session["csrf"].encode(), request.form.get("csrf", "").encode())):
         abort(400)
